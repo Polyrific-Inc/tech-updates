@@ -1,0 +1,31 @@
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- comment -%}
+    Minima 2.5.1's head.html with one change. Every post here is also
+    published on polyrific.com at /ai-insider/<slug>: polyrific-website-2026
+    copies _posts every day (scripts/sync-tech-updates.sh). Without this,
+    both copies call themselves the original and Google indexes whichever it
+    picks, often this one. For posts, the canonical link, og:url and the
+    JSON-LD url point at the polyrific.com copy instead. The slug is worked
+    out the way that sync does: the file name without its date prefix and
+    extension. Every other page keeps its own URL.
+  {%- endcomment -%}
+  {%- capture seo_tags -%}{%- seo -%}{%- endcapture -%}
+  {%- assign post_file = page.path | split: "/" | last -%}
+  {%- if page.collection == "posts" and post_file contains ".markdown" -%}
+    {%- assign parts = post_file | remove: ".markdown" | split: "-" -%}
+    {%- capture post_slug -%}{%- for part in parts offset: 3 -%}{%- unless forloop.first -%}-{%- endunless -%}{{ part }}{%- endfor -%}{%- endcapture -%}
+    {%- assign own_url = page.url | absolute_url -%}
+    {%- assign site_url = "https://polyrific.com/ai-insider/" | append: post_slug -%}
+    {{ seo_tags | replace: own_url, site_url }}
+  {%- else -%}
+    {{ seo_tags }}
+  {%- endif -%}
+  <link rel="stylesheet" href="{{ "/assets/main.css" | relative_url }}">
+  {%- feed_meta -%}
+  {%- if jekyll.environment == 'production' and site.google_analytics -%}
+    {%- include google-analytics.html -%}
+  {%- endif -%}
+</head>
